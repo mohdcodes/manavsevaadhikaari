@@ -1,36 +1,155 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<img src="public/logo.png" alt="मानवसेवा अधिकारी" width="96" height="96" />
 
-First, run the development server:
+# मानवसेवा अधिकारी · Manav Seva Adhikari
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**सत्य • सेवा • समाज के साथ**
+
+A fast, SEO-ready Hindi news website with its own newsroom admin panel.
+Built with Next.js 16 and Supabase.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Storage-3ECF8E?logo=supabase&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+
+</div>
+
+---
+
+## Features
+
+### Public website (Hindi)
+
+- Home page with featured story, breaking-news ticker and section blocks
+- Sections with sub-types (e.g. क्राइम → साइबर क्राइम), tags, search, latest news, videos
+- Article pages with cover photo, YouTube or uploaded video, photo gallery, share buttons (WhatsApp, Facebook, X) and moderated comments
+- Contact, advertise, about, editorial policy, grievance (IT Rules 2021), privacy and terms pages
+- Ad slots: header, home middle, sidebar, inside articles — with start/end dates
+
+### Newsroom admin panel (`/admin`, English with Hindi labels)
+
+- Dashboard with publishing and reader stats
+- Rich-text story editor: headline, summary, cover photo, gallery, YouTube / uploaded video, tags, location, scheduling, breaking/featured flags, unsaved-changes warning, `Ctrl+S` to save
+- Media library: drag-and-drop upload, automatic WebP compression for photos, resumable uploads for large videos
+- Deleting a story also removes its photos and videos from storage (files still used elsewhere are kept)
+- Sections manager, comment moderation, contact-message inbox, ads manager
+- Team management with two roles: **admin** (everything) and **editor** (news, media, comments, messages, ads)
+- Site settings: phone, WhatsApp, email, social links, legal details
+
+### SEO and AI discoverability
+
+- Per-page metadata, canonical URLs, Open Graph / Twitter cards and a default share image
+- Structured data: `NewsMediaOrganization`, `WebSite` with search, `NewsArticle`, `BreadcrumbList`
+- `sitemap.xml`, Google News `news-sitemap.xml`, RSS `feed.xml`
+- `robots.txt` that explicitly welcomes search engines and AI assistants (Googlebot, Bingbot, GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and more)
+- [`/llms.txt`](https://llmstxt.org) — a plain-text site map for AI tools
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Actions, Turbopack) |
+| UI | React 19, Tailwind CSS 4, lucide-react icons, Tiptap editor |
+| Database, auth, files | [Supabase](https://supabase.com) — Postgres with Row Level Security, Auth, Storage |
+| Validation / safety | zod, sanitize-html |
+
+## Project structure
+
+```
+src/
+  app/
+    (site)/          public website pages
+    admin/           admin panel (login, dashboard, news, sections, media, …)
+    actions/         server actions (admin + public forms)
+    api/             view counter endpoint
+    feed.xml/ llms.txt/ news-sitemap.xml/ robots.ts sitemap.ts
+  components/
+    admin/           admin UI (editor, media picker, managers)
+    site/            public UI (header, cards, sidebar, …)
+  lib/               data access, auth, Supabase clients, helpers
+  proxy.ts           session refresh + /admin guard
+supabase/migrations/ database schema, security policies, seed data
+scripts/             one-off setup scripts (database, first admin)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Getting started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. Requirements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js 20 or newer
+- A free [Supabase](https://supabase.com) project
 
-## Learn More
+### 2. Install
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone https://github.com/mohdcodes/manavsevaadhikaari.git
+cd manavsevaadhikaari
+npm install
+cp .env.example .env.local
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 3. Configure `.env.local`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Where to find it | Exposed to browser? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | yes |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → Publishable key | yes |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret key | **no — server only** |
+| `NEXT_PUBLIC_SITE_URL` | Your public domain, e.g. `https://example.com` | yes |
+| `DATABASE_URL` | Supabase → Connect → Session pooler (only for `npm run db:setup`) | no |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Google Search Console / Bing Webmaster Tools (optional) | yes |
 
-## Deploy on Vercel
+### 4. Create the database
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Either paste `supabase/migrations/0001_init.sql` into the Supabase **SQL Editor** and run it, or run:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run db:setup      # needs DATABASE_URL (+ SUPABASE_CA_PATH, or ALLOW_INSECURE_TLS=1)
+```
+
+This creates all tables, Row Level Security policies, the `media` storage bucket and starter sections.
+
+### 5. Create the first admin
+
+```bash
+npm run admin:create -- you@example.com "Your Name"
+```
+
+A temporary password is printed once — change it after logging in (**Settings → Change password**). After that, admins can add more team members from **Team** in the panel.
+
+### 6. Run
+
+```bash
+npm run dev           # http://localhost:3000  (admin: /admin)
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm run db:setup` | Apply all SQL migrations and verify the result |
+| `npm run admin:create -- <email> "<name>"` | Create or promote an admin account |
+
+## Deployment
+
+Works on any Node host; [Vercel](https://vercel.com) is the simplest:
+
+1. Import the GitHub repo in Vercel.
+2. Add the environment variables from the table above (never `DATABASE_URL` — it is not needed at runtime).
+3. Set `NEXT_PUBLIC_SITE_URL` to the final domain and deploy.
+4. Submit `https://your-domain/sitemap.xml` and `/news-sitemap.xml` in Google Search Console and Bing Webmaster Tools (Bing powers ChatGPT search).
+
+## Security
+
+Access control lives in the database (Row Level Security), so even a leaked publishable key cannot read drafts or write data. See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability.
+
+## License
+
+The source code is released under the [MIT License](LICENSE).
+The name **मानवसेवा अधिकारी / Manav Seva Adhikari**, its logo, and all published news content are **not** covered by the MIT license and remain the property of their owners.
