@@ -36,9 +36,9 @@ export const metadata: Metadata = {
     locale: "hi_IN",
     siteName: SITE_NAME,
     title: `${SITE_NAME} | ${SITE_NAME_EN}`,
-    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: SITE_NAME }],
+    images: [{ url: "/og-default-v2.png", width: 1200, height: 630, alt: SITE_NAME }],
   },
-  twitter: { card: "summary_large_image", images: ["/og-default.png"] },
+  twitter: { card: "summary_large_image", images: ["/og-default-v2.png"] },
   robots: {
     index: true,
     follow: true,
