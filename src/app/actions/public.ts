@@ -10,9 +10,15 @@ export type FormState = { ok: boolean; message: string } | null;
 
 async function ipHash() {
   const h = await headers();
-  // x-real-ip / x-forwarded-for are set (and overwritten) by the hosting proxy
-  // (Vercel, nginx). Client-supplied platform headers are not trusted.
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  // Read the client IP from exactly ONE header that the host's edge sets and
+  // overwrites — no fallback chain, so a client can't choose a spoofable one.
+  //   Render (Cloudflare edge): true-client-ip   (default)
+  //   Vercel:                   x-real-ip
+  //   Proxy appending to XFF:   x-forwarded-for  (right-most, proxy-added entry)
+  const name = (process.env.TRUSTED_IP_HEADER || "true-client-ip").toLowerCase();
+  const raw = h.get(name);
+  const ip = (name === "x-forwarded-for" ? raw?.split(",").pop() : raw)?.trim();
+  if (!ip) return null; // unknown IP: skip per-IP limits rather than lump everyone together
   const salt = process.env.SUPABASE_SECRET_KEY?.slice(-16) ?? "msa";
   return createHash("sha256").update(ip + salt).digest("hex").slice(0, 32);
 }
@@ -24,7 +30,8 @@ function looksLikeBot(fd: FormData) {
   return !started || Date.now() - started < 2500;
 }
 
-async function tooMany(table: "comments" | "messages", hash: string, max: number) {
+async function tooMany(table: "comments" | "messages", hash: string | null, max: number) {
+  if (!hash) return false;
   const db = adminClient();
   if (!db) return false;
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
@@ -36,14 +43,6 @@ async function tooMany(table: "comments" | "messages", hash: string, max: number
   return (count ?? 0) >= max;
 }
 
-/** Site-wide cap as a second layer, in case per-IP limits are bypassed. */
-async function tooManyOverall(table: "comments" | "messages", max: number) {
-  const db = adminClient();
-  if (!db) return false;
-  const since = new Date(Date.now() - 10 * 60_000).toISOString();
-  const { count } = await db.from(table).select("id", { count: "exact", head: true }).gte("created_at", since);
-  return (count ?? 0) >= max;
-}
 
 const commentSchema = z.object({
   articleId: z.coerce.number().int().positive(),
@@ -63,7 +62,7 @@ export async function submitComment(_: FormState, fd: FormData): Promise<FormSta
   const db = adminClient();
   if (!db) return { ok: false, message: "सर्वर कॉन्फ़िगर नहीं है।" };
   const hash = await ipHash();
-  if ((await tooMany("comments", hash, 5)) || (await tooManyOverall("comments", 100))) {
+  if (await tooMany("comments", hash, 5)) {
     return { ok: false, message: "बहुत ज़्यादा कमेंट। कृपया कुछ देर बाद कोशिश करें।" };
   }
 
@@ -115,7 +114,7 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
   const db = adminClient();
   if (!db) return { ok: false, message: "सर्वर कॉन्फ़िगर नहीं है।" };
   const hash = await ipHash();
-  if ((await tooMany("messages", hash, 4)) || (await tooManyOverall("messages", 60))) {
+  if (await tooMany("messages", hash, 4)) {
     return { ok: false, message: "बहुत ज़्यादा संदेश। कृपया कुछ देर बाद कोशिश करें या कॉल करें।" };
   }
 

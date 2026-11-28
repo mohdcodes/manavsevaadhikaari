@@ -99,6 +99,7 @@ cp .env.example .env.local
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret key | **no — server only** |
 | `NEXT_PUBLIC_SITE_URL` | Your public domain, e.g. `https://example.com` | yes |
 | `DATABASE_URL` | Supabase → Connect → Session pooler (only for `npm run db:setup`) | no |
+| `TRUSTED_IP_HEADER` | Header your host sets with the visitor IP: `true-client-ip` (Render, default) or `x-real-ip` (Vercel) | no |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Google Search Console / Bing Webmaster Tools (optional) | yes |
 
 ### 4. Create the database
@@ -138,12 +139,25 @@ npm run dev           # http://localhost:3000  (admin: /admin)
 
 ## Deployment
 
-Works on any Node host; [Vercel](https://vercel.com) is the simplest:
+### Render (recommended setup)
 
-1. Import the GitHub repo in Vercel.
-2. Add the environment variables from the table above (never `DATABASE_URL` — it is not needed at runtime).
-3. Set `NEXT_PUBLIC_SITE_URL` to the final domain and deploy.
-4. Submit `https://your-domain/sitemap.xml` and `/news-sitemap.xml` in Google Search Console and Bing Webmaster Tools (Bing powers ChatGPT search).
+The repo includes a [`render.yaml`](render.yaml) Blueprint.
+
+1. In Render: **New → Blueprint**, connect GitHub and pick this repository.
+2. Fill in the values Render asks for: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SITE_URL` (your final domain, e.g. `https://example.com`). The verification codes are optional.
+3. Click **Apply**. The first build takes a few minutes; the site appears at `https://<service>.onrender.com`.
+4. Add your domain under **Settings → Custom Domains**, add the DNS records Render shows at your domain registrar, and wait for the certificate.
+5. If `NEXT_PUBLIC_SITE_URL` changes, redeploy: `NEXT_PUBLIC_*` values are baked in at build time.
+
+`DATABASE_URL` is not needed at runtime — never add it to the host.
+
+### Other hosts
+
+Any Node 20+ host works (`npm ci && npm run build`, then `npm start`). On Vercel set `TRUSTED_IP_HEADER=x-real-ip`.
+
+### After the first deploy
+
+Submit `https://your-domain/sitemap.xml` and `/news-sitemap.xml` in Google Search Console and Bing Webmaster Tools (Bing powers ChatGPT search).
 
 ## Security
 
