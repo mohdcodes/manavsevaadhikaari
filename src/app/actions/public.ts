@@ -22,7 +22,11 @@ async function ipHash() {
   const ip = (name === "x-forwarded-for" ? raw?.split(",").pop() : raw)?.trim();
   // Unknown IP: everyone without one shares a single, stricter bucket (fails closed
   // for that traffic only, so readers with a known IP are never locked out).
-  if (!ip) return UNKNOWN_IP;
+  if (!ip) {
+    // Should never happen behind a correctly configured host: surface it in the logs.
+    console.error(`[rate-limit] trusted IP header "${name}" missing; check TRUSTED_IP_HEADER for this host`);
+    return UNKNOWN_IP;
+  }
   const salt = process.env.SUPABASE_SECRET_KEY?.slice(-16) ?? "msa";
   return createHash("sha256").update(ip + salt).digest("hex").slice(0, 32);
 }
