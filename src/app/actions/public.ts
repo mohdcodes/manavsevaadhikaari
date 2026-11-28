@@ -8,6 +8,8 @@ import { plainText } from "@/lib/sanitize";
 
 export type FormState = { ok: boolean; message: string } | null;
 
+const UNKNOWN_IP = "unknown-ip";
+
 async function ipHash() {
   const h = await headers();
   // Read the client IP from exactly ONE header that the host's edge sets and
@@ -18,7 +20,9 @@ async function ipHash() {
   const name = (process.env.TRUSTED_IP_HEADER || "true-client-ip").toLowerCase();
   const raw = h.get(name);
   const ip = (name === "x-forwarded-for" ? raw?.split(",").pop() : raw)?.trim();
-  if (!ip) return null; // unknown IP: skip per-IP limits rather than lump everyone together
+  // Unknown IP: everyone without one shares a single, stricter bucket (fails closed
+  // for that traffic only, so readers with a known IP are never locked out).
+  if (!ip) return UNKNOWN_IP;
   const salt = process.env.SUPABASE_SECRET_KEY?.slice(-16) ?? "msa";
   return createHash("sha256").update(ip + salt).digest("hex").slice(0, 32);
 }
@@ -30,8 +34,8 @@ function looksLikeBot(fd: FormData) {
   return !started || Date.now() - started < 2500;
 }
 
-async function tooMany(table: "comments" | "messages", hash: string | null, max: number) {
-  if (!hash) return false;
+async function tooMany(table: "comments" | "messages", hash: string, max: number) {
+  if (hash === UNKNOWN_IP) max *= 4; // shared bucket: a little more room, still capped
   const db = adminClient();
   if (!db) return false;
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
