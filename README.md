@@ -136,6 +136,7 @@ npm run dev           # http://localhost:3000  (admin: /admin)
 | `npm run typecheck` | TypeScript check |
 | `npm run db:setup` | Apply all SQL migrations and verify the result |
 | `npm run admin:create -- <email> "<name>"` | Create or promote an admin account |
+| `npm run keep-alive -- <site-url> [seconds]` | Ping `/api/health` on an interval to keep a free host awake |
 
 ## Deployment
 
@@ -154,6 +155,13 @@ The repo includes a [`render.yaml`](render.yaml) Blueprint.
 ### Other hosts
 
 Any Node 20+ host works (`npm ci && npm run build`, then `npm start`). On Vercel set `TRUSTED_IP_HEADER=x-real-ip`.
+
+### Keeping a free instance awake
+
+Render's free plan sleeps after 15 minutes without traffic (the next visitor waits ~50 s), and Supabase's free plan pauses after 7 idle days. `/api/health` answers with a tiny database read, so pinging it every 5–10 minutes keeps both awake:
+
+- **24/7 (recommended):** create a free job at [cron-job.org](https://cron-job.org) or a monitor at [UptimeRobot](https://uptimerobot.com) for `https://your-site/api/health`, every 5 minutes.
+- **From your own computer** (only while it is on): `npm run keep-alive -- https://your-site.onrender.com 300` (the last number is seconds).
 
 ### After the first deploy
 
