@@ -195,7 +195,8 @@ async function mediaStillUsed(supabase: Awaited<ReturnType<typeof createClient>>
   const head = { count: "exact" as const, head: true };
   const checks = await Promise.all([
     supabase.from("articles").select("id", head).neq("id", exceptId).or(`cover_url.eq.${url},video_url.eq.${url}`),
-    supabase.from("articles").select("id", head).neq("id", exceptId).contains("gallery", [{ url }]),
+    // jsonb containment must be sent as JSON; .contains() would encode a Postgres array and 400.
+    supabase.from("articles").select("id", head).neq("id", exceptId).filter("gallery", "cs", JSON.stringify([{ url }])),
     supabase.from("articles").select("id", head).neq("id", exceptId).like("content", `%${url}%`),
     supabase.from("ads").select("id", head).eq("image_url", url),
   ]);

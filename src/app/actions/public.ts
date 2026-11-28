@@ -10,11 +10,9 @@ export type FormState = { ok: boolean; message: string } | null;
 
 async function ipHash() {
   const h = await headers();
-  const ip =
-    h.get("x-nf-client-connection-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "unknown";
+  // x-real-ip / x-forwarded-for are set (and overwritten) by the hosting proxy
+  // (Vercel, nginx). Client-supplied platform headers are not trusted.
+  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const salt = process.env.SUPABASE_SECRET_KEY?.slice(-16) ?? "msa";
   return createHash("sha256").update(ip + salt).digest("hex").slice(0, 32);
 }
@@ -38,6 +36,15 @@ async function tooMany(table: "comments" | "messages", hash: string, max: number
   return (count ?? 0) >= max;
 }
 
+/** Site-wide cap as a second layer, in case per-IP limits are bypassed. */
+async function tooManyOverall(table: "comments" | "messages", max: number) {
+  const db = adminClient();
+  if (!db) return false;
+  const since = new Date(Date.now() - 10 * 60_000).toISOString();
+  const { count } = await db.from(table).select("id", { count: "exact", head: true }).gte("created_at", since);
+  return (count ?? 0) >= max;
+}
+
 const commentSchema = z.object({
   articleId: z.coerce.number().int().positive(),
   name: z.string().trim().min(2, "नाम कम से कम 2 अक्षर का हो").max(60),
@@ -56,9 +63,19 @@ export async function submitComment(_: FormState, fd: FormData): Promise<FormSta
   const db = adminClient();
   if (!db) return { ok: false, message: "सर्वर कॉन्फ़िगर नहीं है।" };
   const hash = await ipHash();
-  if (await tooMany("comments", hash, 5)) {
+  if ((await tooMany("comments", hash, 5)) || (await tooManyOverall("comments", 100))) {
     return { ok: false, message: "बहुत ज़्यादा कमेंट। कृपया कुछ देर बाद कोशिश करें।" };
   }
+
+  // Only live, published stories accept comments.
+  const { data: article } = await db
+    .from("articles")
+    .select("id")
+    .eq("id", parsed.data.articleId)
+    .eq("status", "published")
+    .lte("published_at", new Date().toISOString())
+    .maybeSingle();
+  if (!article) return { ok: false, message: "यह खबर उपलब्ध नहीं है।" };
 
   const { error } = await db.from("comments").insert({
     article_id: parsed.data.articleId,
@@ -98,7 +115,7 @@ export async function submitContact(_: FormState, fd: FormData): Promise<FormSta
   const db = adminClient();
   if (!db) return { ok: false, message: "सर्वर कॉन्फ़िगर नहीं है।" };
   const hash = await ipHash();
-  if (await tooMany("messages", hash, 4)) {
+  if ((await tooMany("messages", hash, 4)) || (await tooManyOverall("messages", 60))) {
     return { ok: false, message: "बहुत ज़्यादा संदेश। कृपया कुछ देर बाद कोशिश करें या कॉल करें।" };
   }
 
