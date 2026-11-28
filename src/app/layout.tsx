@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   },
   // Paste the codes Google Search Console / Bing Webmaster Tools give you into .env.local.
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "taoeCkvA6nZACaaNWfpfc4LpFhmRPj2I-Z4qczydOE0",
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
   },
 };
