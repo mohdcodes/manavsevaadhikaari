@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.png" alt="मानवसेवा अधिकारी" width="96" height="96" />
+<img src="public/brand/logo-wide.png" alt="मानवसेवा अधिकारी" width="480" />
 
 # मानवसेवा अधिकारी · Manav Seva Adhikari
 

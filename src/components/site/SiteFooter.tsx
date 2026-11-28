@@ -21,7 +21,7 @@ export function SiteFooter({ sections, settings }: { sections: Section[]; settin
         <div>
           <Logo variant="light" />
           <p className="mt-4 text-[15px] leading-relaxed max-w-xs">
-            लखनऊ से प्रकाशित दैनिक समाचार। {settings.tagline}।
+            हिंदी दैनिक समाचार — {settings.tagline}
           </p>
           <div className="mt-5 flex gap-2">
             {socials.map(({ href, label, Icon }) => (

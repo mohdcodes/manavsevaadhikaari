@@ -1,57 +1,47 @@
+import Image from "next/image";
 import clsx from "clsx";
+import { SITE_NAME } from "@/lib/env";
 
 /**
- * Emblem: a red seal carrying "मा" with a gold shirorekha (the Devanagari
- * headline bar) running across it — the bar is the brand's signature line.
+ * Brand assets (generated from public/brand/logo-source.png):
+ *   /brand/logo-wide.png  full logo, 1200×448, transparent background
+ *   /logo.png             emblem only, 512×512, transparent background
  */
-export function LogoMark({ className, title = "मानवसेवा अधिकारी" }: { className?: string; title?: string }) {
+
+/** Round emblem — globe, people and pen nib. */
+export function LogoMark({ className, title = SITE_NAME }: { className?: string; title?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label={title}>
-      <circle cx="32" cy="32" r="31" fill="#b4141e" />
-      <circle cx="32" cy="32" r="27.5" fill="none" stroke="#c9971c" strokeWidth="1.4" />
-      <rect x="9" y="22.5" width="46" height="3.4" rx="1" fill="#c9971c" />
-      <text
-        x="32"
-        y="47"
-        textAnchor="middle"
-        fontSize="27"
-        fontWeight="800"
-        fill="#ffffff"
-        style={{ fontFamily: "var(--font-noto-serif-dev), 'Nirmala UI', 'Mangal', serif" }}
-      >
-        मा
-      </text>
-    </svg>
+    <Image
+      src="/logo.png"
+      alt={title}
+      width={512}
+      height={512}
+      className={clsx("object-contain", className)}
+    />
   );
 }
 
 type Variant = "nameplate" | "compact" | "light";
 
+/** Full logo. Transparent artwork with black + red lettering: on dark backgrounds use variant "light" (white card). */
 export function Logo({ variant = "compact", className }: { variant?: Variant; className?: string }) {
-  if (variant === "nameplate") {
-    return (
-      <span className={clsx("inline-flex items-center gap-3 sm:gap-4", className)}>
-        <LogoMark className="h-12 w-12 sm:h-16 sm:w-16 shrink-0" />
-        <span className="flex flex-col leading-none">
-          <span className="font-serif font-extrabold tracking-tight text-[2rem] sm:text-5xl lg:text-[3.6rem] text-ink">
-            मानवसेवा <span className="text-brand">अधिकारी</span>
-          </span>
-        </span>
-      </span>
-    );
-  }
-  const light = variant === "light";
+  const size =
+    variant === "nameplate"
+      ? "h-24 sm:h-28 lg:h-32"
+      : variant === "light"
+        ? "h-20"
+        : "h-10";
   return (
-    <span className={clsx("inline-flex items-center gap-2.5", className)}>
-      <LogoMark className="h-9 w-9 shrink-0" />
-      <span className="flex flex-col leading-none">
-        <span className={clsx("font-serif font-extrabold text-[1.35rem] tracking-tight", light ? "text-white" : "text-ink")}>
-          मानवसेवा <span className={light ? "text-gold" : "text-brand"}>अधिकारी</span>
-        </span>
-        <span className={clsx("mt-1 text-[10px] font-semibold tracking-[0.18em] uppercase", light ? "text-white/60" : "text-muted")}>
-          Manav Seva Adhikari
-        </span>
-      </span>
+    <span className={clsx("inline-flex items-center", variant === "light" && "rounded-md bg-white px-3 py-2", className)}>
+      <Image
+        src="/brand/logo-wide.png"
+        alt={SITE_NAME}
+        width={1200}
+        height={448}
+        priority={variant === "nameplate"}
+        sizes={variant === "nameplate" ? "340px" : variant === "light" ? "210px" : "110px"}
+        className={clsx("w-auto", size)}
+      />
     </span>
   );
 }

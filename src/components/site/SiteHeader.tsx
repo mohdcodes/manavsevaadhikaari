@@ -28,9 +28,9 @@ export function SiteHeader({ sections, settings }: { sections: Section[]; settin
       <div className="hidden md:block border-b border-rule">
         <div className="mx-auto max-w-7xl px-4 py-5 grid grid-cols-[1fr_auto_1fr] items-center gap-6">
           <p className="text-sm text-muted leading-snug max-w-[16rem]">
-            लखनऊ, उत्तर प्रदेश से
+            हिंदी दैनिक
             <br />
-            <span className="text-ink font-semibold">दैनिक समाचार</span>
+            <span className="text-ink font-semibold">समाचार</span>
           </p>
           <Link href="/" aria-label="मानवसेवा अधिकारी – होम">
             <Logo variant="nameplate" />

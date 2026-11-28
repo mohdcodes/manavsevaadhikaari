@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/env";
-import { LogoMark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { LoginForm } from "@/components/admin/LoginForm";
 
 export const metadata: Metadata = { title: "Log in (लॉगिन)" };
@@ -21,9 +21,9 @@ export default async function LoginPage(props: PageProps<"/admin/login">) {
     <div className="grid min-h-dvh place-items-center bg-[#13213f] px-4 py-10 font-sans">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center text-white">
-          <LogoMark className="h-16 w-16" />
-          <h1 className="mt-3 font-serif text-2xl font-extrabold">मानवसेवा अधिकारी</h1>
-          <p className="text-sm text-white/60">Log in to the admin panel (एडमिन पैनल में लॉगिन करें)</p>
+          <h1 className="sr-only">मानवसेवा अधिकारी</h1>
+          <Logo variant="light" />
+          <p className="mt-3 text-sm text-white/60">Log in to the admin panel (एडमिन पैनल में लॉगिन करें)</p>
         </div>
         <div className="rounded-xl bg-white p-6 shadow-xl">
           {isSupabaseConfigured ? (
